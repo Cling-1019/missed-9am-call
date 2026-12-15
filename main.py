@@ -1,19 +1,26 @@
-"""missed-9am-call: writes the entry line to entry.txt and echoes it."""
-
 import os
-
-LINE = (
-    'Sorry I missed the 9 a.m. call - I was awake, dressed, and confidently '
-    'watching last week\'s meeting link do nothing.'
-)
+from pathlib import Path
 
 
-def main() -> None:
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as fh:
-        fh.write(LINE + "\n")
-    print(LINE)
+class Excuse:
+    def __init__(self, opener, closer):
+        self.opener = opener
+        self.closer = closer
+
+    def render(self):
+        return f"{self.opener} {self.closer}"
+
+
+def main():
+    excuse = Excuse(
+        "I saw the 9 AM call in my dream",
+        "and politely let dream-me take the meeting notes.",
+    )
+    text = excuse.render()
+    target = Path(os.getenv("MAKEFUN_OUTPUT_DIR", "/output")) / "entry.txt"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    print(text)
 
 
 if __name__ == "__main__":
